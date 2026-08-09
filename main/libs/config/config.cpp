@@ -29,6 +29,8 @@ namespace HardwareConfig {
 
     const gpio_num_t HALL_SENSOR_PIN = GPIO_NUM_7;
     const float WHEEL_CIRCUMFERENCE_M = 1.5959f; // 20 inch diameter wheel
+    const float VESC_WHEEL_DIAMETER_M = 0.52f;
+    const float VESC_MOTOR_RATIO = 8.0f;
 
     const gpio_num_t RGB_LED_PIN = GPIO_NUM_27;
 

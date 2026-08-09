@@ -154,9 +154,18 @@ void TelemetrySystem::sensor_loop() {
         float avg_voltage, avg_current, max_current, max_power, avg_power;
         adc_reader.read_processed_data(avg_voltage, avg_current, max_current, max_power, avg_power, cumulative_energy);
         
+        // Read VESC CAN data first to calculate speed
+        vesc_data_t v_data;
+        vesc_can.read_messages(v_data);
+
+        // Calculate VESC speed
+        float motor_rpm = v_data.rpm;
+        float wheel_rpm = motor_rpm / HardwareConfig::VESC_MOTOR_RATIO;
+        float speed_ms = (wheel_rpm * (HardwareConfig::VESC_WHEEL_DIAMETER_M * 3.14159265f)) / 60.0f;
+
         // Read GPS Speed
         float speed_kmh = g_sensor_data.gps_data.speed_kmh;
-        float speed_ms = speed_kmh / 3.6f;
+        float gps_speed_ms = speed_kmh / 3.6f;
         
         // Read Hall Sensor
         float hall_speed_kmh = hall_sensor.read_speed_kmh();
@@ -195,9 +204,7 @@ void TelemetrySystem::sensor_loop() {
             telemetry.data.brake2_pct   = map_to_pct(b2_v);
         }
 
-        // Read VESC CAN data
-        vesc_data_t v_data;
-        vesc_can.read_messages(v_data);
+        // VESC CAN data already read above
 
         // Populate Telemetry Object
         message_count++;
@@ -205,6 +212,7 @@ void TelemetrySystem::sensor_loop() {
         telemetry.data.message_id = message_count;
         telemetry.data.uptime_seconds = (esp_timer_get_time() - start_time_us) / 1000000.0f;
         telemetry.data.speed_ms = speed_ms;
+        telemetry.data.gps_speed_ms = gps_speed_ms;
         telemetry.data.hall_speed_ms = hall_speed_ms;
         telemetry.data.latitude = g_sensor_data.gps_data.latitude;
         telemetry.data.longitude = g_sensor_data.gps_data.longitude;

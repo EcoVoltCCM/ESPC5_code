@@ -41,6 +41,10 @@ namespace HardwareConfig {
     extern const gpio_num_t HALL_SENSOR_PIN;
     extern const float WHEEL_CIRCUMFERENCE_M;
 
+    // VESC Speed constants
+    extern const float VESC_WHEEL_DIAMETER_M;
+    extern const float VESC_MOTOR_RATIO;
+
     // LED Indicator
     extern const gpio_num_t RGB_LED_PIN;
 
